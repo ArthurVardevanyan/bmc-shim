@@ -9,7 +9,7 @@ metadata:
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
     pipelinesascode.tekton.dev/max-keep-runs: "1"
     pipelinesascode.tekton.dev/target-namespace: "homelab"
-    pipelinesascode.tekton.dev/task: "https://raw.githubusercontent.com/ArthurVardevanyan/HomeLab/main/tekton/tasks/git-clone/0.9.1/git-clone.yaml"
+    pipelinesascode.tekton.dev/task: "https://raw.githubusercontent.com/ArthurVardevanyan/HomeLab/main/tekton/tasks/git-clone/0.10.0/git-clone.yaml"
     pipelinesascode.tekton.dev/task-1: "https://raw.githubusercontent.com/ArthurVardevanyan/HomeLab/main/tekton/base/clair-action/clair-action-task.yaml"
 spec:
   params:
@@ -146,6 +146,8 @@ spec:
                   value: $(params.event)
                 - name: PARAM_SEMANTIC_RELEASE
                   value: $(params.semantic-release)
+                - name: GIT_CONFIG_GLOBAL
+                  value: /dev/shm/gitconfig
               volumeMounts:
                 - name: cache
                   mountPath: /go/pkg
@@ -233,7 +235,7 @@ spec:
 
                   echo "Promoting ${REPO}:${PR_TAG} to ${REPO}:${NEW_TAG}"
                   skopeo copy docker://"${REPO}:${PR_TAG}" docker://"${REPO}:${NEW_TAG}" --multi-arch all --preserve-digests
-                  echo "${REPO}:${NEW_TAG}" > "${WORKSPACE_RESULTS_PATH}"
+                  printf '%s' "${REPO}:${NEW_TAG}" > "${WORKSPACE_RESULTS_PATH}"
 
                   if [ "${PARAM_SEMANTIC_RELEASE}" = "true" ]; then
                     calculate_next_version
