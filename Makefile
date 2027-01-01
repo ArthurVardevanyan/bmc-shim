@@ -35,4 +35,4 @@ ko-build: build
 .PHONY: ko-build-pipeline # ,linux/arm64
 ko-build-pipeline:
 	ko build ./cmd/bmc-shim --platform=linux/amd64 --bare --sbom none --image-label quay.expires-after="${EXPIRE}" --tags "${TAG}"
-	echo "${KO_DOCKER_REPO}:${TAG}" > "${WORKSPACE_RESULTS_PATH}"
+	printf '%s' "${KO_DOCKER_REPO}:${TAG}" > "${WORKSPACE_RESULTS_PATH}"
